@@ -1,0 +1,9 @@
+/storage/sessions/*
+!/storage/sessions/.gitkeep
+/storage/cron.lock
+/public/assets/uploads/avatars/
+.env
+.env.local
+*.log
+.DS_Store
+Thumbs.db
