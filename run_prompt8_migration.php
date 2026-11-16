@@ -39,7 +39,6 @@ try {
             `widget_trend_chart` TINYINT(1) NOT NULL DEFAULT 1,
             `widget_accounts_list` TINYINT(1) NOT NULL DEFAULT 1,
             `widget_recent_transactions` TINYINT(1) NOT NULL DEFAULT 1,
-            `ai_enabled` TINYINT(1) NOT NULL DEFAULT 1,
             `personalization_enabled` TINYINT(1) NOT NULL DEFAULT 1,
             `notif_budget_alert` TINYINT(1) NOT NULL DEFAULT 1,
             `notif_bill_due` TINYINT(1) NOT NULL DEFAULT 1,

@@ -17,7 +17,7 @@
                     <label for="name" class="form-label small fw-semibold">Nama Lengkap</label>
                     <div class="input-group">
                         <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-person"></i></span>
-                        <input type="text" class="form-control border-start-0" id="name" name="name" placeholder="Misal: Budi Santoso" required autofocus>
+                        <input type="text" class="form-control border-start-0" id="name" name="name" required autofocus>
                     </div>
                 </div>
 
@@ -25,7 +25,7 @@
                     <label for="email" class="form-label small fw-semibold">Alamat Email</label>
                     <div class="input-group">
                         <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-envelope"></i></span>
-                        <input type="email" class="form-control border-start-0" id="email" name="email" placeholder="nama@email.com" required>
+                        <input type="email" class="form-control border-start-0" id="email" name="email" required>
                     </div>
                 </div>
 
@@ -33,7 +33,7 @@
                     <label for="phone" class="form-label small fw-semibold">Nomor WhatsApp / HP (Opsional)</label>
                     <div class="input-group">
                         <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-telephone"></i></span>
-                        <input type="tel" class="form-control border-start-0" id="phone" name="phone" placeholder="081234567890">
+                        <input type="tel" class="form-control border-start-0" id="phone" name="phone">
                     </div>
                 </div>
 

@@ -27,9 +27,6 @@
                         <a href="<?= \App\Config\App::url('intelligence/simulation') ?>" class="btn btn-outline-light px-3 py-2 rounded-pill fw-medium">
                             <i class="bi bi-calculator me-1"></i> Simulasi Kas
                         </a>
-                        <a href="<?= \App\Config\App::url('ai') ?>" class="btn btn-warning px-3 py-2 rounded-pill fw-semibold shadow-sm text-dark">
-                            <i class="bi bi-robot me-1"></i> Asisten AI
-                        </a>
                     </div>
                 </div>
                 <div class="col-lg-4 d-none d-lg-block text-end">
@@ -221,7 +218,6 @@
                     <h5 class="fw-bold mb-0 text-dark">
                         <i class="bi bi-bar-chart-line text-primary me-1"></i> Tren Arus Kas 6 Bulan Terakhir
                     </h5>
-                    <span class="badge bg-light text-secondary border small">Chart.js</span>
                 </div>
                 <div style="position: relative; height: 260px;">
                     <canvas id="dashboardTrendChart"></canvas>

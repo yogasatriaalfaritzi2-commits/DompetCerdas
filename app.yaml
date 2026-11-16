@@ -1,0 +1,21 @@
+kind: wasmer.io/App.v0
+name: dompetcerdas
+owner: yogasatriaalfaritzi2
+package: .
+capabilities:
+  database:
+    engine: mysql
+runtime: phpix
+docroot: public
+app_id: da_2J7IAtxUdZ7m
+annotations:
+  anybuild.run/config:
+    composer_enable: true
+    name: out
+    php_public_dir: public
+    phpix: true
+  anybuild.run/provider: php
+  anybuild.run/version: 0.33.3
+  wasmer.io/version: 7.5.0
+enable_email: true
+enableDatabase: true

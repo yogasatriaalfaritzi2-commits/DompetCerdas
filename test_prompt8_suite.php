@@ -9,7 +9,6 @@ declare(strict_types=1);
  * - Rekomendasi tabungan cerdas
  * - Rekomendasi anggaran
  * - Simulasi keuangan interaktif
- * - AI Insight kontekstual & kontrol privasi
  * - Personalisasi dashboard & preferensi
  * - Notifikasi cerdas
  * - Isolasi data antar-user (security)
@@ -236,42 +235,6 @@ try {
         'Simulasi penurunan pemasukan memproyeksikan arus kas bersih baru',
         $simC['projected']['new_income'] == 7200000
     );
-
-    // ---------------------------------------------------------
-    // TEST 7: AI Service Contextual & Privacy-Gating
-    // ---------------------------------------------------------
-    $aiService = new \App\Services\AiService();
-    $aiSummary = $aiService->buildFinancialSummary($uidA);
-    assertTest(
-        'Payload AI Summary menyertakan Health Score & Timestamp tanpa data PII sensitif',
-        isset($aiSummary['health_score']) && isset($aiSummary['timestamp']) && !isset($aiSummary['password']) && !isset($aiSummary['email'])
-    );
-
-    $aiResult = $aiService->analyzeAndGenerateInsights($uidA);
-    assertTest(
-        'Mock AI Provider menghasilkan insight multi-kategori (Ringkasan, Peluang Hemat, Anggaran)',
-        $aiResult['success'] === true && !empty($aiResult['data']['insights'])
-    );
-
-    // Uji penonaktifan AI di Pusat Privasi
-    $prefModel = new \App\Models\UserPreference();
-    $prefModel->updatePreferences($uidA, [
-        'dashboard_period' => 'this_month',
-        'ai_enabled' => 0, // matikan AI
-        'personalization_enabled' => 1,
-    ]);
-    $aiDisabledResult = $aiService->analyzeAndGenerateInsights($uidA);
-    assertTest(
-        'AI Service mematuhi pengaturan privasi (menolak proses saat ai_enabled = 0)',
-        $aiDisabledResult['success'] === false && str_contains($aiDisabledResult['error'], 'dinonaktifkan')
-    );
-
-    // Kembalikan AI aktif
-    $prefModel->updatePreferences($uidA, [
-        'dashboard_period' => 'this_month',
-        'ai_enabled' => 1,
-        'personalization_enabled' => 1,
-    ]);
 
     // ---------------------------------------------------------
     // TEST 8: Notifikasi Cerdas (Smart Notifications)

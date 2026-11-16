@@ -8,40 +8,32 @@
                 </span>
                 <h2 class="display-6 fw-bold mb-2">Pusat Privasi &amp; Personalisasi</h2>
                 <p class="text-white-50 lead fs-6 mb-0">
-                    Kendali penuh atas data Anda, transparansi pemrosesan asisten AI, pengaturan personalisasi antarmuka, serta opsi ekspor dan penghapusan data secara aman.
+                    Kendali penuh atas data Anda, pengaturan personalisasi antarmuka, serta opsi ekspor dan penghapusan data secara aman.
                 </p>
             </div>
         </div>
     </div>
 
-    <!-- Informasi Kebijakan Data & AI -->
+    <!-- Informasi Kebijakan Data -->
     <div class="col-12">
         <div class="dc-card p-4">
             <h5 class="fw-bold mb-3 text-dark d-flex align-items-center gap-2">
-                <i class="bi bi-info-circle text-primary"></i> Transparansi Penggunaan Data &amp; AI
+                <i class="bi bi-info-circle text-primary"></i> Transparansi Penggunaan Data
             </h5>
             <div class="row g-3">
-                <div class="col-md-4">
+                <div class="col-md-6">
                     <div class="p-3 bg-light rounded-4 h-100 border">
                         <h6 class="fw-bold text-dark small mb-2"><i class="bi bi-database me-1 text-primary"></i> Data yang Disimpan</h6>
                         <p class="small text-muted mb-0">
-                            Kami menyimpan informasi profil dasar (nama, email, hash kata sandi terenkripsi), nama akun/dompet, catatan transaksi, tagihan, dan target tabungan Anda di database lokal yang terlindungi.
+                            Kami menyimpan informasi profil dasar (nama, email, hash kata sandi terenkripsi), nama akun/dompet, catatan transaksi, tagihan, dan target tabungan Anda di database yang terlindungi. Untuk keamanan, kami juga mencatat log aktivitas akun dan daftar perangkat yang masuk — tanpa pernah menyimpan kata sandi atau data rahasia dalam log.
                         </p>
                     </div>
                 </div>
-                <div class="col-md-4">
-                    <div class="p-3 bg-light rounded-4 h-100 border">
-                        <h6 class="fw-bold text-dark small mb-2"><i class="bi bi-cpu me-1 text-warning"></i> Data yang Dikirim ke AI</h6>
-                        <p class="small text-muted mb-0">
-                            Jika fitur AI aktif, hanya <strong>data ringkasan agregat</strong> (total pemasukan, total belanja, persentase kategori, status target) yang dikirim. <strong>Nama lengkap, email, nomor rekening, dan catatan pribadi tidak pernah dikirimkan</strong>.
-                        </p>
-                    </div>
-                </div>
-                <div class="col-md-4">
+                <div class="col-md-6">
                     <div class="p-3 bg-light rounded-4 h-100 border">
                         <h6 class="fw-bold text-dark small mb-2"><i class="bi bi-person-check me-1 text-success"></i> Kendali Penuh Pengguna</h6>
                         <p class="small text-muted mb-0">
-                            Anda bebas menonaktifkan asisten AI kapan saja, menyesuaikan widget dashboard, mengekspor seluruh data dalam format JSON standar, atau menghapus akun secara permanen.
+                            Anda bebas menyesuaikan widget dashboard, mengekspor data transaksi dalam format CSV atau PDF melalui menu Laporan, mengelola perangkat yang masuk di Pusat Keamanan, atau menghapus akun secara permanen.
                         </p>
                     </div>
                 </div>
@@ -59,16 +51,9 @@
             <form action="<?= \App\Config\App::url('privacy/update') ?>" method="POST">
                 <input type="hidden" name="_csrf_token" value="<?= \App\Helpers\Session::csrfToken() ?>">
 
-                <!-- Saklar AI & Personalisasi -->
+                <!-- Saklar Personalisasi -->
                 <div class="p-3 bg-primary bg-opacity-10 rounded-4 mb-4 border border-primary border-opacity-25">
-                    <h6 class="fw-bold text-primary mb-2">Kontrol Fitur Cerdas</h6>
-                    <div class="form-check form-switch mb-2">
-                        <input class="form-check-input" type="checkbox" role="switch" id="ai_enabled" name="ai_enabled" value="1" <?= !empty($preferences['ai_enabled']) ? 'checked' : '' ?>>
-                        <label class="form-check-label small fw-semibold text-dark" for="ai_enabled">
-                            Aktifkan Asisten AI Keuangan
-                        </label>
-                        <div class="form-text small">Jika dinonaktifkan, asisten AI tidak akan menerima atau memproses data keuangan Anda.</div>
-                    </div>
+                    <h6 class="fw-bold text-primary mb-2">Kontrol Personalisasi</h6>
                     <div class="form-check form-switch">
                         <input class="form-check-input" type="checkbox" role="switch" id="personalization_enabled" name="personalization_enabled" value="1" <?= !empty($preferences['personalization_enabled']) ? 'checked' : '' ?>>
                         <label class="form-check-label small fw-semibold text-dark" for="personalization_enabled">
@@ -164,22 +149,29 @@
         </div>
     </div>
 
-    <!-- Panel Ekspor Data & Hapus Akun -->
+    <!-- Panel Hapus Akun -->
     <div class="col-lg-4">
         <div class="row g-4">
-            <!-- Ekspor Data -->
+            <!-- Keamanan & Ekspor Data -->
             <div class="col-12">
                 <div class="dc-card p-4">
-                    <h6 class="fw-bold mb-2 text-dark"><i class="bi bi-download text-primary me-1"></i> Unduh Salinan Data</h6>
+                    <h6 class="fw-bold text-dark mb-2"><i class="bi bi-shield-check me-1 text-primary"></i> Keamanan &amp; Data Anda</h6>
                     <p class="small text-muted mb-3">
-                        Dapatkan salinan seluruh riwayat keuangan, akun, dan preferensi Anda dalam format JSON standar.
+                        Kelola perangkat yang masuk, tinjau aktivitas akun, dan ekspor data keuangan Anda sendiri.
                     </p>
-                    <a href="<?= \App\Config\App::url('privacy/export') ?>" class="btn btn-outline-primary btn-sm rounded-pill px-3">
-                        <i class="bi bi-file-earmark-code me-1"></i> Ekspor Data Saya (.json)
-                    </a>
+                    <div class="d-grid gap-2">
+                        <a href="<?= \App\Config\App::url('security') ?>" class="btn btn-outline-secondary btn-sm rounded-pill text-start">
+                            <i class="bi bi-shield-check me-2"></i> Pusat Keamanan
+                        </a>
+                        <a href="<?= \App\Config\App::url('security/activity') ?>" class="btn btn-outline-secondary btn-sm rounded-pill text-start">
+                            <i class="bi bi-clock-history me-2"></i> Log aktivitas akun
+                        </a>
+                        <a href="<?= \App\Config\App::url('reports') ?>" class="btn btn-outline-secondary btn-sm rounded-pill text-start">
+                            <i class="bi bi-download me-2"></i> Ekspor data (CSV / PDF)
+                        </a>
+                    </div>
                 </div>
             </div>
-
             <!-- Penghapusan Akun Permanen -->
             <div class="col-12">
                 <div class="dc-card p-4 border border-danger border-opacity-25 bg-danger bg-opacity-10">

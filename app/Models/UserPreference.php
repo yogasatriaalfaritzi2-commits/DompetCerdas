@@ -44,7 +44,6 @@ class UserPreference extends BaseModel
                 widget_trend_chart = :w_trend,
                 widget_accounts_list = :w_acc,
                 widget_recent_transactions = :w_recent,
-                ai_enabled = :ai_enabled,
                 personalization_enabled = :pers_enabled,
                 notif_budget_alert = :n_budget,
                 notif_bill_due = :n_bill,
@@ -66,7 +65,6 @@ class UserPreference extends BaseModel
             'w_trend'       => !empty($data['widget_trend_chart']) ? 1 : 0,
             'w_acc'         => !empty($data['widget_accounts_list']) ? 1 : 0,
             'w_recent'      => !empty($data['widget_recent_transactions']) ? 1 : 0,
-            'ai_enabled'    => !empty($data['ai_enabled']) ? 1 : 0,
             'pers_enabled'  => !empty($data['personalization_enabled']) ? 1 : 0,
             'n_budget'      => !empty($data['notif_budget_alert']) ? 1 : 0,
             'n_bill'        => !empty($data['notif_bill_due']) ? 1 : 0,
@@ -85,13 +83,13 @@ class UserPreference extends BaseModel
                 widget_health_score, widget_spending_patterns, widget_saving_recommendations,
                 widget_budget_recommendations, widget_quick_simulation, widget_trend_chart,
                 widget_accounts_list, widget_recent_transactions,
-                ai_enabled, personalization_enabled,
+                personalization_enabled,
                 notif_budget_alert, notif_bill_due, notif_savings_target,
                 notif_spending_increase, notif_pattern_change, notif_monthly_summary
             ) VALUES (
                 :uid, 'this_month',
                 1, 1, 1, 1, 1, 1, 1, 1,
-                1, 1,
+                1,
                 1, 1, 1, 1, 1, 1
             )
         ");
@@ -112,7 +110,6 @@ class UserPreference extends BaseModel
             'widget_trend_chart' => 1,
             'widget_accounts_list' => 1,
             'widget_recent_transactions' => 1,
-            'ai_enabled' => 1,
             'personalization_enabled' => 1,
             'notif_budget_alert' => 1,
             'notif_bill_due' => 1,
@@ -129,7 +126,7 @@ class UserPreference extends BaseModel
             'widget_health_score', 'widget_spending_patterns', 'widget_saving_recommendations',
             'widget_budget_recommendations', 'widget_quick_simulation', 'widget_trend_chart',
             'widget_accounts_list', 'widget_recent_transactions',
-            'ai_enabled', 'personalization_enabled',
+            'personalization_enabled',
             'notif_budget_alert', 'notif_bill_due', 'notif_savings_target',
             'notif_spending_increase', 'notif_pattern_change', 'notif_monthly_summary'
         ] as $col) {

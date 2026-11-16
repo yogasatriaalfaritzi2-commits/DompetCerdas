@@ -93,11 +93,6 @@
                     <h6 class="fw-semibold mb-1">Laporan &amp; Ekspor</h6>
                     <p class="text-muted small mb-0">Lihat rangkuman keuangan dan unduh laporan dalam format CSV atau PDF.</p>
                 </div>
-                <div class="col-md-6 col-lg-4">
-                    <i class="bi bi-robot dc-feature-icon"></i>
-                    <h6 class="fw-semibold mb-1">Asisten AI</h6>
-                    <p class="text-muted small mb-0">Tanyakan hal seputar keuangan pribadi Anda melalui asisten AI.</p>
-                </div>
             </div>
 
             <div class="d-flex align-items-start gap-2 border-top mt-4 pt-3">

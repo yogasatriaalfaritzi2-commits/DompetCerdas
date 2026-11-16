@@ -17,9 +17,9 @@ use App\Controllers\RecurringController;
 use App\Controllers\NotificationController;
 use App\Controllers\ReportController;
 use App\Controllers\CategoryController;
-use App\Controllers\AiAssistantController;
 use App\Controllers\IntelligenceController;
 use App\Controllers\PrivacyController;
+use App\Controllers\SecurityController;
 use App\Middleware\AuthMiddleware;
 use App\Middleware\GuestMiddleware;
 
@@ -115,12 +115,6 @@ $router->post('/categories/store', [CategoryController::class, 'store'], [AuthMi
 $router->post('/categories/update/{id}', [CategoryController::class, 'update'], [AuthMiddleware::class]);
 $router->post('/categories/delete/{id}', [CategoryController::class, 'destroy'], [AuthMiddleware::class]);
 
-// Asisten AI & Wawasan Keuangan
-$router->get('/ai', [AiAssistantController::class, 'index'], [AuthMiddleware::class]);
-$router->post('/ai/generate', [AiAssistantController::class, 'generate'], [AuthMiddleware::class]);
-$router->get('/ai/inspect-payload', [AiAssistantController::class, 'inspectPayload'], [AuthMiddleware::class]);
-$router->post('/ai/dismiss/{id}', [AiAssistantController::class, 'dismiss'], [AuthMiddleware::class]);
-
 // ─── FITUR PROMPT 8: Kecerdasan Finansial, Simulasi & Pusat Privasi ───
 $router->get('/intelligence', [IntelligenceController::class, 'index'], [AuthMiddleware::class]);
 $router->get('/intelligence/simulation', [IntelligenceController::class, 'simulation'], [AuthMiddleware::class]);
@@ -131,5 +125,11 @@ $router->post('/intelligence/simulation/delete/{id}', [IntelligenceController::c
 // Pusat Privasi & Personalisasi
 $router->get('/privacy', [PrivacyController::class, 'index'], [AuthMiddleware::class]);
 $router->post('/privacy/update', [PrivacyController::class, 'updatePreferences'], [AuthMiddleware::class]);
-$router->get('/privacy/export', [PrivacyController::class, 'exportData'], [AuthMiddleware::class]);
 $router->post('/privacy/delete-account', [PrivacyController::class, 'deleteAccount'], [AuthMiddleware::class]);
+
+// ─── FITUR PROMPT 9: Pusat Keamanan, Sesi Perangkat & Log Aktivitas ───
+$router->get('/security', [SecurityController::class, 'index'], [AuthMiddleware::class]);
+$router->get('/security/sessions', [SecurityController::class, 'sessions'], [AuthMiddleware::class]);
+$router->get('/security/activity', [SecurityController::class, 'activity'], [AuthMiddleware::class]);
+$router->post('/security/sessions/revoke-all', [SecurityController::class, 'revokeAll'], [AuthMiddleware::class]);
+$router->post('/security/sessions/revoke/{id}', [SecurityController::class, 'revokeSession'], [AuthMiddleware::class]);

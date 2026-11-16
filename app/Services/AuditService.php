@@ -24,8 +24,8 @@ class AuditService
             $detailsJson = $details ? json_encode($details, JSON_UNESCAPED_UNICODE) : null;
 
             $stmt = $pdo->prepare("
-                INSERT INTO audit_logs (user_id, action, entity, entity_id, details, ip_address, user_agent)
-                VALUES (:user_id, :action, :entity, :entity_id, :details, :ip_address, :user_agent)
+                INSERT INTO audit_logs (user_id, action, entity, entity_id, details, ip_address, user_agent, created_at)
+                VALUES (:user_id, :action, :entity, :entity_id, :details, :ip_address, :user_agent, :created_at)
             ");
 
             $stmt->execute([
@@ -36,6 +36,9 @@ class AuditService
                 'details'    => $detailsJson,
                 'ip_address' => $ipAddress,
                 'user_agent' => substr($userAgent, 0, 500),
+                // Jam PHP (zona waktu aplikasi), bukan DEFAULT CURRENT_TIMESTAMP database,
+                // agar tampilan waktu aktivitas konsisten walau MySQL hosting berzona UTC.
+                'created_at' => date('Y-m-d H:i:s'),
             ]);
         } catch (\Throwable) {
             // Audit log tidak boleh menggagalkan flow utama jika ada error minor

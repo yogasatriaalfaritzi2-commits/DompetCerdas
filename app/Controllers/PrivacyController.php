@@ -6,11 +6,6 @@ namespace App\Controllers;
 
 use App\Models\User;
 use App\Models\UserPreference;
-use App\Models\Account;
-use App\Models\Transaction;
-use App\Models\Bill;
-use App\Models\SavingsGoal;
-use App\Models\Debt;
 use App\Services\AuditService;
 use App\Services\AuthService;
 use App\Helpers\Session;
@@ -46,7 +41,7 @@ class PrivacyController extends BaseController
     }
 
     /**
-     * Simpan pengaturan preferensi privasi, AI, dan notifikasi
+     * Simpan pengaturan preferensi privasi dan notifikasi
      */
     public function updatePreferences(): void
     {
@@ -66,49 +61,6 @@ class PrivacyController extends BaseController
         }
 
         $this->redirect('privacy');
-    }
-
-    /**
-     * Ekspor Seluruh Data Pribadi Pengguna (GDPR / Privasi Data Transparansi) dalam format JSON
-     */
-    public function exportData(): void
-    {
-        $userId = (int)Session::get('user_id');
-        $user = $this->userModel->find($userId);
-
-        if (!$user) {
-            $this->redirect('login');
-        }
-
-        // Hapus password hash dari berkas ekspor
-        unset($user['password']);
-
-        $accounts = (new Account())->getAllForUser($userId);
-        $transactions = (new Transaction())->getFiltered($userId, [], 1, 10000)['data'] ?? [];
-        $bills = (new Bill())->getAllForUser($userId);
-        $savings = (new SavingsGoal())->getAllForUser($userId);
-        $debts = (new Debt())->getAllForUser($userId);
-        $preferences = $this->prefModel->getForUser($userId);
-
-        $exportPayload = [
-            'app'             => 'DompetCerdas',
-            'exported_at'     => date('Y-m-d H:i:s'),
-            'user_profile'    => $user,
-            'preferences'     => $preferences,
-            'accounts'        => $accounts,
-            'transactions'    => $transactions,
-            'bills'           => $bills,
-            'savings_goals'   => $savings,
-            'debts'           => $debts,
-        ];
-
-        AuditService::log('EXPORT_DATA', 'users', $userId, null, $userId);
-
-        $filename = 'dompetcerdas_data_export_' . date('Ymd_His') . '.json';
-        header('Content-Type: application/json; charset=utf-8');
-        header('Content-Disposition: attachment; filename="' . $filename . '"');
-        echo json_encode($exportPayload, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
-        exit;
     }
 
     /**

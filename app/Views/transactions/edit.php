@@ -32,7 +32,7 @@
                     <label for="amount" class="form-label small fw-semibold">Nominal (Rupiah)</label>
                     <div class="input-group">
                         <span class="input-group-text bg-light fw-bold text-muted">Rp</span>
-                        <input type="number" step="100" min="100" class="form-control form-control-lg fw-bold text-dark" id="amount" name="amount" value="<?= (int)$transaction['amount'] ?>" required>
+                        <input type="number" step="1" min="1" class="form-control form-control-lg fw-bold text-dark" id="amount" name="amount" value="<?= (int)$transaction['amount'] ?>" required>
                     </div>
                 </div>
 

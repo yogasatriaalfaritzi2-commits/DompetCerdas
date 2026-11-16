@@ -95,6 +95,9 @@ class AuthService
         Session::set('user_name', $user['name']);
         Session::set('user_email', $user['email']);
 
+        // Catat sesi perangkat aktif + last_login + notifikasi login baru (Prompt 9).
+        (new SessionService())->recordLogin($user);
+
         AuditService::log('LOGIN_SUCCESS', 'users', (int)$user['id'], ['email' => $user['email']], (int)$user['id']);
     }
 
@@ -211,6 +214,9 @@ class AuthService
         if ($userId) {
             AuditService::log('LOGOUT', 'users', $userId, null, $userId);
         }
+
+        // Cabut catatan sesi perangkat ini sebelum sesi dihancurkan (Prompt 9).
+        (new SessionService())->revokeCurrent();
 
         Session::start();
         $_SESSION = [];

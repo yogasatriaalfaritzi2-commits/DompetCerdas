@@ -100,11 +100,11 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label small fw-semibold">Nomor Rekening / HP (Opsional)</label>
-                        <input type="text" name="account_number" class="form-control" placeholder="Contoh: 1234567890">
+                        <input type="text" name="account_number" class="form-control">
                     </div>
                     <div class="mb-3">
                         <label class="form-label small fw-semibold">Saldo Awal (Rupiah)</label>
-                        <input type="number" name="balance" step="100" class="form-control" value="0" required>
+                        <input type="number" name="balance" step="1" class="form-control" value="0" required>
                     </div>
                     <div class="row g-2 mb-3">
                         <div class="col-6">

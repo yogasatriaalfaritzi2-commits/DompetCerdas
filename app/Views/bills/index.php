@@ -138,7 +138,7 @@
                         <label class="form-label small fw-semibold">Nominal Tagihan (Rupiah)</label>
                         <div class="input-group">
                             <span class="input-group-text bg-light fw-bold text-muted">Rp</span>
-                            <input type="number" step="1000" min="1000" name="amount" class="form-control" placeholder="0" required>
+                            <input type="number" step="1" min="1" name="amount" class="form-control" placeholder="0" required>
                         </div>
                     </div>
 

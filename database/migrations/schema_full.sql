@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS `users` (
     `phone` VARCHAR(25) NULL,
     `failed_login_attempts` INT UNSIGNED NOT NULL DEFAULT 0,
     `locked_until` DATETIME NULL,
+    `last_login_at` DATETIME NULL,
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX `idx_users_email` (`email`)
@@ -198,21 +199,7 @@ CREATE TABLE IF NOT EXISTS `notifications` (
     INDEX `idx_notifications_user` (`user_id`, `is_read`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 11. TABEL INSIGHT & REKOMENDASI AI (ai_insights)
-CREATE TABLE IF NOT EXISTS `ai_insights` (
-    `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    `user_id` BIGINT UNSIGNED NOT NULL,
-    `insight_type` ENUM('spending_anomaly', 'saving_recommendation', 'investment_tip') NOT NULL,
-    `title` VARCHAR(150) NOT NULL,
-    `content` TEXT NOT NULL,
-    `score` DECIMAL(4, 2) NULL,
-    `is_dismissed` TINYINT(1) NOT NULL DEFAULT 0,
-    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE,
-    INDEX `idx_ai_insights_user` (`user_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- 12. TABEL LOG AUDIT AKTIVITAS & KEAMANAN (audit_logs)
+-- 11. TABEL LOG AUDIT AKTIVITAS & KEAMANAN (audit_logs)
 CREATE TABLE IF NOT EXISTS `audit_logs` (
     `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `user_id` BIGINT UNSIGNED NULL,
@@ -225,24 +212,30 @@ CREATE TABLE IF NOT EXISTS `audit_logs` (
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE SET NULL,
     INDEX `idx_audit_logs_user` (`user_id`),
-    INDEX `idx_audit_logs_action` (`action`)
+    INDEX `idx_audit_logs_action` (`action`),
+    INDEX `idx_audit_logs_user_created` (`user_id`, `created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 13. TABEL PEMBATAS PERMINTAAN AI (ai_rate_limits)
-CREATE TABLE IF NOT EXISTS `ai_rate_limits` (
-    `id`             BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-    `user_id`        BIGINT UNSIGNED NOT NULL,
-    `requests_count` INT UNSIGNED NOT NULL DEFAULT 0,
-    `window_start`   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    `created_at`     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    `updated_at`     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    PRIMARY KEY (`id`),
-    UNIQUE KEY `uq_ai_rate_limits_user` (`user_id`),
-    CONSTRAINT `fk_ai_rate_limits_user`
-        FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+-- 17. SESI PERANGKAT PENGGUNA (user_sessions) — Pusat Keamanan multi-perangkat.
+-- session_hash = SHA-256 dari PHP session id, sehingga token sesi mentah tidak
+-- pernah tersimpan di database (kebocoran DB tidak langsung membajak sesi).
+CREATE TABLE IF NOT EXISTS `user_sessions` (
+    `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `user_id` BIGINT UNSIGNED NOT NULL,
+    `session_hash` CHAR(64) NOT NULL,
+    `ip_address` VARCHAR(45) NULL,
+    `user_agent` VARCHAR(500) NULL,
+    `device_label` VARCHAR(120) NULL,
+    `last_activity` DATETIME NOT NULL,
+    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `revoked_at` DATETIME NULL,
+    UNIQUE KEY `uq_user_sessions_hash` (`session_hash`),
+    INDEX `idx_user_sessions_user` (`user_id`),
+    INDEX `idx_user_sessions_activity` (`last_activity`),
+    CONSTRAINT `fk_user_sessions_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 14. TABEL PREFERENSI PERSONALISASI PENGGUNA (user_preferences)
+-- 12. TABEL PREFERENSI PERSONALISASI PENGGUNA (user_preferences)
 CREATE TABLE IF NOT EXISTS `user_preferences` (
     `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `user_id` BIGINT UNSIGNED NOT NULL,
@@ -255,7 +248,6 @@ CREATE TABLE IF NOT EXISTS `user_preferences` (
     `widget_trend_chart` TINYINT(1) NOT NULL DEFAULT 1,
     `widget_accounts_list` TINYINT(1) NOT NULL DEFAULT 1,
     `widget_recent_transactions` TINYINT(1) NOT NULL DEFAULT 1,
-    `ai_enabled` TINYINT(1) NOT NULL DEFAULT 1,
     `personalization_enabled` TINYINT(1) NOT NULL DEFAULT 1,
     `notif_budget_alert` TINYINT(1) NOT NULL DEFAULT 1,
     `notif_bill_due` TINYINT(1) NOT NULL DEFAULT 1,
@@ -269,7 +261,7 @@ CREATE TABLE IF NOT EXISTS `user_preferences` (
     CONSTRAINT `fk_user_preferences_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 15. TABEL REKOMENDASI ANGGARAN (budget_recommendations)
+-- 13. TABEL REKOMENDASI ANGGARAN (budget_recommendations)
 CREATE TABLE IF NOT EXISTS `budget_recommendations` (
     `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `user_id` BIGINT UNSIGNED NOT NULL,
@@ -286,7 +278,7 @@ CREATE TABLE IF NOT EXISTS `budget_recommendations` (
     CONSTRAINT `fk_budget_rec_category` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 16. TABEL SIMULASI KEUANGAN (financial_simulations)
+-- 14. TABEL SIMULASI KEUANGAN (financial_simulations)
 CREATE TABLE IF NOT EXISTS `financial_simulations` (
     `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `user_id` BIGINT UNSIGNED NOT NULL,
@@ -299,7 +291,7 @@ CREATE TABLE IF NOT EXISTS `financial_simulations` (
     CONSTRAINT `fk_simulations_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 17. INDEX OPTIMASI
+-- 15. INDEX OPTIMASI
 -- Dibuat hanya bila belum ada, sehingga seluruh berkas ini aman dijalankan ulang.
 SET @dc_sql := IF((SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'transactions' AND index_name = 'idx_tx_user_type_date') = 0,
     'ALTER TABLE `transactions` ADD INDEX `idx_tx_user_type_date` (`user_id`, `type`, `transaction_date`)', 'SELECT 1');

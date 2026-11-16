@@ -62,7 +62,7 @@ Sesuaikan kredensial basis data pada berkas `.env`.
 
 ### 3. Migrasi Database Awal
 
-**Instalasi baru cukup satu berkas.** `database/migrations/schema_full.sql` sudah berisi skema produksi lengkap (17 tabel, seluruh kolom termasuk `users.avatar`, seluruh index optimasi, dan seluruh foreign key):
+**Instalasi baru cukup satu berkas.** `database/migrations/schema_full.sql` sudah berisi skema produksi lengkap (16 tabel, seluruh kolom termasuk `users.avatar` dan `users.last_login_at`, tabel sesi perangkat `user_sessions`, seluruh index optimasi, dan seluruh foreign key):
 ```bash
 mysql -u root -p dompet_cerdas < database/migrations/schema_full.sql
 ```
@@ -82,17 +82,19 @@ Runtime hosting seperti Wasmer Edge tidak menyediakan MySQL lokal, jadi aplikasi
    ```bash
    mysql -h <host> -P <port> -u <user> -p <db_name> < database/migrations/schema_full.sql
    ```
-   Tambahkan `--ssl-ca=<berkas-ca.pem>` hanya bila provider mewajibkan TLS dengan CA privat. Hasil yang benar: **17 tabel** (`SHOW TABLES;`). Berkas ini aman dijalankan ulang.
+   Tambahkan `--ssl-ca=<berkas-ca.pem>` hanya bila provider mewajibkan TLS dengan CA privat. Hasil yang benar: **16 tabel** (`SHOW TABLES;`). Berkas ini aman dijalankan ulang.
 3. **Isi environment variable di konsol hosting** (bukan di `.env` lokal — env platform selalu menang):
    `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`, plus `APP_ENV=production` dan `SESSION_SECURE=true`.
    `DB_SSL_CA` diisi **path absolut** berkas CA di server hanya bila provider memakai CA privat; untuk CA publik kosongkan saja. `DB_SSL_VERIFY=false` hanya bila provider memang memintanya. Jangan pernah menaruh password di chat, repositori, atau berkas yang ter-commit.
 4. **Muat ulang / deploy ulang** aplikasi bila konsol meminta, lalu buka `https://<domain-anda>/api/health`. Yang benar: `"database": {"connected": true}`. Selama masih `false`, halaman lain membalas 503 dengan daftar variabel yang perlu diperiksa.
 5. **Uji dari HP**: daftar akun baru → langsung masuk dashboard. Bila gagal, baca `storage/logs/app.log` di hosting untuk pesan koneksi persisnya.
 
-Berkas `add_ai_rate_limits.sql`, `add_prompt8_intelligence_and_optimization.sql`, dan `add_user_avatar.sql` hanya diperlukan untuk **menaikkan versi basis data lama** yang sudah terisi data. Pada database baru jangan menjalankannya setelah `schema_full.sql` (isinya sudah termasuk). `rollback_prompt8_intelligence.sql` menghapus tabel, jadi hanya dipakai bila memang ingin mundur dari fitur prompt 8.
+Berkas `add_prompt8_intelligence_and_optimization.sql` dan `add_user_avatar.sql` hanya diperlukan untuk **menaikkan versi basis data lama** yang sudah terisi data. Pada database baru jangan menjalankannya setelah `schema_full.sql` (isinya sudah termasuk). `rollback_prompt8_intelligence.sql` menghapus tabel, jadi hanya dipakai bila memang ingin mundur dari fitur prompt 8.
+
+Untuk penguatan keamanan (sesi multi-perangkat `user_sessions`, kolom `users.last_login_at`, dan index audit), jalankan `add_prompt9_security_sessions.sql` pada database lama. Berkas ini idempoten dan **tidak menghapus data existing**; perubahan yang sama juga diterapkan otomatis setiap kali aplikasi boot melalui `Database::ensureSecuritySchema()`, sehingga hosting dengan MySQL terkelola tidak perlu impor manual. Rinciannya ada di bagian [Keamanan, Privasi & Audit Sistem](#keamanan-privasi--audit-sistem).
 
 ### 4. Menjalankan Demo Seeder (Opsional)
-Jika ingin mengisi data demonstrasi awal untuk keperluan presentasi, pengujian UI, atau demonstrasi asisten AI:
+Jika ingin mengisi data demonstrasi awal untuk keperluan presentasi atau pengujian UI:
 ```bash
 php -r "require 'app/Config/Env.php'; require 'app/Config/Database.php'; require 'database/DemoSeeder.php'; App\Config\Env::load(__DIR__ . '/.env'); Database\Seeders\DemoSeeder::run();"
 ```
@@ -268,59 +270,107 @@ http://localhost:8000
 | `POST` | `/categories/store` | `AuthMiddleware` | `CategoryController@store` | Tambah kategori pemasukan/pengeluaran milik pengguna |
 | `POST` | `/categories/update/{id}` | `AuthMiddleware` | `CategoryController@update` | Ubah nama, tipe, ikon, dan warna kategori milik pengguna |
 | `POST` | `/categories/delete/{id}` | `AuthMiddleware` | `CategoryController@destroy` | Hapus kategori yang belum dipakai transaksi/tagihan |
-| `GET` | `/ai` | `AuthMiddleware` | `AiAssistantController@index` | Dashboard Asisten Keuangan Berbasis AI |
-| `POST` | `/ai/generate` | `AuthMiddleware` | `AiAssistantController@generate` | Endpoint API pembuatan saran analitik AI |
-| `GET` | `/ai/inspect-payload` | `AuthMiddleware` | `AiAssistantController@inspectPayload` | Transparansi payload data finansial ke AI |
-| `POST` | `/ai/dismiss/{id}` | `AuthMiddleware` | `AiAssistantController@dismiss` | Mengarsipkan wawasan keuangan tersimpan |
+| `GET` | `/privacy` | `AuthMiddleware` | `PrivacyController@index` | Pusat Privasi: data tersimpan, preferensi notifikasi & personalisasi, ekspor, hapus akun |
+| `POST` | `/privacy/update` | `AuthMiddleware` | `PrivacyController@updatePreferences` | Simpan preferensi privasi & notifikasi |
+| `POST` | `/privacy/delete-account` | `AuthMiddleware` | `PrivacyController@deleteAccount` | Hapus akun permanen (CSRF + kata sandi + teks konfirmasi) |
+| `GET` | `/security` | `AuthMiddleware` | `SecurityController@index` | Pusat Keamanan: status proteksi, login terakhir, perangkat aktif, aktivitas terbaru |
+| `GET` | `/security/sessions` | `AuthMiddleware` | `SecurityController@sessions` | Daftar sesi/perangkat aktif; cabut per-perangkat atau semua |
+| `GET` | `/security/activity` | `AuthMiddleware` | `SecurityController@activity` | Log aktivitas akun (audit) dengan filter aksi & pagination |
+| `POST` | `/security/sessions/revoke-all` | `AuthMiddleware` | `SecurityController@revokeAll` | Cabut seluruh sesi perangkat lain (sesi berjalan tetap aktif) |
+| `POST` | `/security/sessions/revoke/{id}` | `AuthMiddleware` | `SecurityController@revokeSession` | Cabut satu sesi perangkat milik pengguna (ownership + CSRF) |
 | `GET` | `/url-tidak-ada` | - | Router Fallback | Halaman penanganan error 404 berdesain serasi |
 
 ---
 
-## 🤖 Asisten Keuangan Berbasis AI & PWA (Prompt 6)
+## Keamanan, Privasi & Audit Sistem
 
-DompetCerdas dilengkapi dengan modul **Asisten Keuangan Berbasis AI** yang dapat menganalisis data riil pengeluaran, pemasukan, tren kategori, tagihan jatuh tempo, serta progres target tabungan tanpa mengarang fakta atau nominal fiktif.
+Bagian ini menjelaskan lapisan pengamanan yang ditambahkan **di atas** arsitektur MVC yang sudah berjalan. Seluruh perubahan bersifat aditif: tidak ada fitur existing yang dihapus, tidak ada alur utama yang diubah, dan tidak ada data existing yang dimigrasi ulang secara destruktif. Prinsipnya: *sistem existing → penguatan keamanan → integrasi → pengujian → optimasi*.
 
-### 1. Konfigurasi Provider AI di `.env`
-Kredensial dan API Key disimpan secara eksklusif di environment variables server dan tidak pernah dikirimkan ke browser pengguna:
-```env
-# Pilihan provider: mock, openai, gemini
-AI_PROVIDER=mock
-AI_API_KEY=your_actual_api_key_here
-AI_MODEL=gpt-4o-mini
-AI_BASE_URL=https://api.openai.com/v1
-AI_TIMEOUT=30
-AI_MAX_REQUESTS_PER_HOUR=10
-```
+### 1. Keamanan Autentikasi & Sesi
 
-#### Cara Mengaktifkan Provider Resmi:
-- **Mock Provider (Bawaan / Pengujian Offline)**:
-  - `AI_PROVIDER=mock`
-  - Tidak memerlukan API key. Menganalisis data finansial riil secara terukur dan deterministik.
-- **OpenAI API (Chat Completions)**:
-  - `AI_PROVIDER=openai`
-  - `AI_API_KEY=sk-proj-...`
-  - `AI_MODEL=gpt-4o-mini` (atau `gpt-4o`)
-  - Endpoint otomatis memanggil `https://api.openai.com/v1/chat/completions` dengan output valid JSON.
-- **Google Gemini API (Generative Language API)**:
-  - `AI_PROVIDER=gemini`
-  - `AI_API_KEY=AIzaSy...`
-  - `AI_MODEL=gemini-1.5-flash` (atau `gemini-1.5-pro`)
-  - Endpoint otomatis memanggil Google Generative Language REST API dengan mode response JSON.
+- **Kata sandi**: disimpan dengan `password_hash()` (bcrypt) dan diverifikasi dengan `password_verify()`. Tidak pernah disimpan atau ditampilkan dalam bentuk teks asli.
+- **Throttling brute-force**: 5 kali gagal login berturut-turut mengunci akun selama **15 menit** (`failed_login_attempts`, `locked_until`). Batas ini sengaja tidak agresif agar pengguna normal yang salah ketik tidak mudah terkunci; percobaan berikutnya setelah lock berakhir otomatis diizinkan.
+- **Proteksi CSRF**: setiap form POST memakai token `random_bytes(32)` yang dibandingkan dengan `hash_equals()` (timing-safe). Request tanpa token valid ditolak di sisi server.
+- **Session fixation**: session ID diregenerasi (`session_regenerate_id(true)`) setiap kali login/registrasi berhasil.
+- **Cookie sesi**: `HttpOnly`, `SameSite=Lax`, dan `Secure` (otomatis aktif di HTTPS atau bila `SESSION_SECURE=true`). Masa aktif cookie diatur `SESSION_LIFETIME` (default 7200 detik = 2 jam).
+- **Auto-logout idle pasif**: sesi perangkat yang tidak aktif melewati `SESSION_IDLE_TIMEOUT` (default 7200 detik = 2 jam) dicabut otomatis. Seluruh stempel waktu sesi ditulis dan dibaca memakai **jam PHP (zona waktu aplikasi)**, bukan `NOW()` database, sehingga perhitungan idle tetap benar walaupun MySQL hosting berjalan di zona waktu berbeda (mis. UTC). Ini mencegah logout paksa palsu akibat selisih zona waktu.
+- **Validasi server-side**: seluruh input divalidasi di server (nominal > 0, tanggal valid, kepemilikan data), bukan hanya di browser.
+- **XSS & SQL Injection**: output di-escape saat dirender ke HTML; seluruh query memakai **PDO prepared statements**. Ekspor CSV sudah memitigasi *formula injection*.
+- **Rahasia & berkas sensitif**: kredensial dikelola lewat `.env` (dikecualikan `.gitignore`); direktori `storage/` (sesi, log, lockfile) ditolak akses langsungnya oleh `storage/.htaccess`.
 
-### 2. Standar Privasi & Keamanan Data (Privacy-Preserving)
-- **Sanitasi Kredensial**: Alamat email, password, nama lengkap, serta nomor rekening tidak pernah disertakan dalam payload yang dikirim ke provider eksternal.
-- **Data Agregat Sahaja**: Hanya ringkasan angka per kategori, jumlah tagihan aktif, serta persentase tabungan yang dikirim.
-- **Transparansi Payload**: Pengguna dapat melihat data yang akan dikirim melalui modal **Transparansi Privasi & Data** di aplikasi.
-- **Anti-Halusinasi / Data Tidak Cukup**: Jika transaksi masih kosong, sistem mengembalikan status `insufficient_data` dan meminta pengguna mencatat aktivitas terlebih dahulu alih-alih mengarang nominal.
-- **Rate Limiting**: Dibatasi otomatis (default 10 request/jam per user) menggunakan tabel `ai_rate_limits`.
-- **Disclaimer Hukum Keuangan**: Setiap saran selalu disertai pernyataan penyangkalan bahwa saran AI bersifat edukasi umum, bukan nasihat keuangan berlisensi.
+### 2. Manajemen Sesi Multi-Perangkat (`user_sessions`)
 
-### 3. Kemampuan PWA (Progressive Web App)
+- Setiap login mencatat satu baris sesi: **hash SHA-256 dari session ID** (`session_hash`), label perangkat (browser/OS/tipe via `DeviceParser`), alamat IP, `last_activity`, `created_at`, dan `revoked_at`. **Token sesi mentah tidak pernah disimpan** — hanya hash-nya, sehingga kebocoran tabel tidak membocorkan sesi aktif.
+- **Pusat Keamanan** (`/security`): menampilkan status proteksi akun, waktu login terakhir, jumlah perangkat aktif, dan aktivitas terbaru. Ikon perisai di navbar membuka halaman ini.
+- **Kelola sesi** (`/security/sessions`): daftar perangkat aktif dengan penanda "Perangkat ini", cabut **satu perangkat** tertentu, atau **cabut semua perangkat lain** (sesi yang sedang dipakai tetap aktif). Setiap pencabutan memverifikasi CSRF dan kepemilikan (`user_id`) di server.
+- **Notifikasi login baru**: setiap login berhasil mengirim notifikasi "Login baru terdeteksi" berisi label perangkat, IP, dan waktu, serta memperbarui `users.last_login_at`.
+- **Degrade dengan anggun**: bila tabel `user_sessions` belum ada atau query pelacakan gagal, alur login/logout utama tetap berjalan normal (tidak mengunci pengguna). Sesi lama yang belum tercatat diadopsi otomatis, tidak dipaksa logout.
+
+### 3. Log Audit (`audit_logs`)
+
+- Mencatat kejadian penting: `REGISTER`, `LOGIN_SUCCESS`/`LOGIN_FAILED`/`LOGIN_BLOCKED`, `LOGOUT`, CRUD transaksi/rekening/kategori/tagihan/tabungan/utang/transaksi berulang, `UPDATE_PROFILE`, `PASSWORD_CHANGED`, `UPDATE_PREFERENCES`, `UPDATE_AVATAR`/`DELETE_AVATAR`, `DELETE_ACCOUNT`, serta `SESSION_REVOKED`/`SESSIONS_REVOKED_ALL`.
+- Kolom yang disimpan: `user_id`, `action`, `entity`, `entity_id`, `details` (JSON non-rahasia seperti email/nama/nominal), `ip_address`, `user_agent`, `created_at`. Stempel waktu `created_at` ditulis memakai jam PHP (zona waktu aplikasi), sehingga tampilan waktu aktivitas tetap benar walaupun MySQL hosting berzona waktu UTC.
+- **Tidak pernah menyimpan password, token, PIN, atau data rahasia.** Contoh: `PASSWORD_CHANGED` dicatat dengan `details = null`; login hanya menyimpan email, bukan kata sandi.
+- **Aktivitas akun** (`/security/activity`): menampilkan log audit milik pengguna sendiri (user-scoped), dengan filter berdasarkan aksi dan pagination 20 baris/halaman. Query memakai index komposit `idx_audit_logs_user_created (user_id, created_at)` agar tetap cepat saat data bertambah.
+- Pencatatan audit dibungkus `try/catch`: kegagalan minor pada audit tidak boleh menggagalkan flow utama.
+
+### 4. Pusat Privasi (`/privacy`)
+
+- **Transparansi data**: menjelaskan data apa yang disimpan dan untuk apa digunakan (profil, transaksi, rekening, preferensi, log audit, daftar perangkat), serta bahwa data berada di database yang terlindungi.
+- **Preferensi**: pengguna dapat mengatur notifikasi (tagihan jatuh tempo, ringkasan bulanan, target tabungan, lonjakan pengeluaran), personalisasi, dan widget dashboard yang ditampilkan.
+- **Ekspor data**: unduh data keuangan sendiri dalam format **CSV** dan **PDF** melalui menu Laporan (seluruh ekspor dibatasi `user_id`).
+- **Hapus akun permanen**: dilindungi CSRF + verifikasi kata sandi saat ini + teks konfirmasi `HAPUS AKUN SAYA`. Penghapusan memakai foreign key `CASCADE` sehingga seluruh transaksi, rekening, sesi, dan data terkait ikut terhapus bersih; kejadian `DELETE_ACCOUNT` tetap tercatat di audit.
+
+### 5. Otorisasi Kepemilikan Data
+
+Seluruh query data keuangan (transaksi, rekening, kategori, tagihan, tabungan, utang, sesi, audit) **dibatasi oleh `user_id` di sisi server**. Aksi edit/hapus/cabut memverifikasi bahwa record benar-benar milik pengguna yang sedang login; akses lintas pengguna ditolak. Keamanan ditegakkan di backend, bukan sekadar menyembunyikan tombol di UI.
+
+### 6. Respons Error yang Aman
+
+Di mode production, pengunjung domain publik hanya melihat halaman error umum; stack trace detail hanya muncul untuk host lokal/jaringan pribadi dan tetap dicatat ke `storage/logs/app.log`. Bila database tidak terjangkau, halaman membalas **HTTP 503** + `Retry-After: 300` (endpoint `/api/*` berbentuk JSON), bukan error fatal. `/api/health` sengaja tetap hidup untuk memeriksa status koneksi.
+
+### 7. Monitoring Admin
+
+Prototipe ini **tidak memiliki peran admin** (tidak ada kolom `role`/`is_admin` pada tabel `users`). Sesuai prinsip "tidak mengumpulkan data/membangun permukaan yang tidak diperlukan", fitur monitoring admin sengaja tidak dibuat. Bila kelak peran admin ditambahkan, log audit dan Pusat Keamanan sudah menyediakan fondasi untuk diperluas — dengan batasan tegas: **admin tidak boleh melihat password atau data rahasia pengguna**.
+
+### 8. Migrasi Aditif & Aman
+
+- **Instalasi baru**: `database/migrations/schema_full.sql` sudah memuat tabel `user_sessions`, kolom `users.last_login_at`, dan index komposit audit. Cukup impor satu berkas ini.
+- **Database lama yang sudah terisi data**: jalankan `database/migrations/add_prompt9_security_sessions.sql`. Berkas ini idempoten — `CREATE TABLE IF NOT EXISTS` plus `ALTER` bersyarat yang dicek lewat `information_schema`, sehingga aman dijalankan ulang dan **tidak menghapus data existing**.
+- **Otomatis saat boot**: `Database::ensureSecuritySchema()` menerapkan perubahan aditif yang sama setiap kali aplikasi boot (dibungkus `try/catch` agar tidak pernah menggagalkan startup). Karena itu hosting terkelola (mis. Wasmer Edge dengan MySQL terkelola) langsung memiliki skema keamanan tanpa impor manual.
+
+### 9. Checklist Pengujian Keamanan (diverifikasi lokal & live)
+
+| Uji | Hasil yang diharapkan | Status |
+| :--- | :--- | :--- |
+| Edit data milik pengguna lain | Ditolak (redirect, form tidak tampil) | Lulus |
+| Hapus transaksi milik pengguna lain | Ditolak, transaksi tetap utuh | Lulus |
+| Cabut sesi perangkat milik pengguna lain | Ditolak (ownership + CSRF) | Lulus |
+| POST tanpa token CSRF | Ditolak di server | Lulus |
+| Nominal transaksi negatif/nol | Ditolak validasi server | Lulus |
+| Input SQL Injection | Tidak memicu error/kebocoran (prepared statement) | Lulus |
+| Input XSS pada field teks | Di-escape saat dirender (tidak dieksekusi) | Lulus |
+| Isi log audit | Tidak memuat password/token/PIN | Lulus |
+| Session ID setelah login | Diregenerasi (anti session fixation) | Lulus |
+| Dua perangkat: cabut semua perangkat lain | Sesi berjalan tetap aktif, perangkat lain dipaksa login | Lulus |
+| Registrasi → dashboard (live) | HTTP 200, tidak ter-logout paksa oleh selisih zona waktu | Lulus |
+| Hapus akun → login ulang | Akun terhapus permanen, login ulang gagal | Lulus |
+| Modal konfirmasi transaksi | Simpan lewat konfirmasi; Batal tidak membuat data; validasi native tetap berjalan | Lulus |
+| Responsif 320/768/1200–1400 px | Tidak ada overflow horizontal | Lulus |
+
+### 10. Catatan Kesiapan Produksi
+
+Lapisan ini menjadikan DompetCerdas **production-ready untuk level prototipe/proyek akademik**: autentikasi aman, otorisasi kepemilikan, audit tanpa rahasia, manajemen sesi multi-perangkat, dan privasi yang transparan. Untuk deployment produksi riil berskala besar, langkah lanjutan yang disarankan (di luar cakupan prototipe): penegakan HTTPS menyeluruh, rate-limiting di edge/WAF, rotasi rahasia terjadwal, backup termonitor, dan tinjauan keamanan berkala.
+
+---
+
+## 📱 Progressive Web App (PWA)
+
 - **Manifest**: `manifest.json` terkonfigurasi dengan nama, display standalone, theme color `#0d6efd`, dan icon maskable.
 - **Ikon PWA**: Tersedia file ikon resolusi tinggi `icon-192x192.png` dan `icon-512x512.png` di `public/assets/icons/`.
 - **Service Worker Aman (`sw.js`)**:
   - Aset statis (CSS, JS, Fonts, Icons) di-cache untuk performa kilat.
-  - **Pemberitahuan Keamanan Offline**: Seluruh endpoint dinamis, halaman transaksi, laporan, akun kas, dan API AI sengaja **dikecualikan dari cache lokal** browser untuk mencegah kebocoran data sensitif saat perangkat digunakan bersama.
+  - **Pemberitahuan Keamanan Offline**: Seluruh endpoint dinamis, halaman transaksi, laporan, dan akun kas sengaja **dikecualikan dari cache lokal** browser untuk mencegah kebocoran data sensitif saat perangkat digunakan bersama.
 
 #### Cara Memasang Aplikasi di HP (Install seperti Aplikasi Native)
 Aplikasi ini memenuhi kriteria install PWA (manifest valid, ikon 192 & 512, service worker aktif dengan fetch handler). Status ini diperiksa lewat Chrome DevTools Protocol dan menghasilkan `installabilityErrors: []`.

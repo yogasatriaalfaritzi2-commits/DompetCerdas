@@ -122,7 +122,7 @@
                         <label class="form-label small fw-semibold">Target Nominal (Rupiah)</label>
                         <div class="input-group">
                             <span class="input-group-text bg-light fw-bold text-muted">Rp</span>
-                            <input type="number" step="10000" min="10000" name="target_amount" class="form-control" placeholder="0" required>
+                            <input type="number" step="1" min="1" name="target_amount" class="form-control" placeholder="0" required>
                         </div>
                     </div>
 
@@ -174,7 +174,7 @@
                         <label class="form-label small fw-semibold">Nominal Setoran (Rupiah)</label>
                         <div class="input-group">
                             <span class="input-group-text bg-light fw-bold text-muted">Rp</span>
-                            <input type="number" step="1000" min="1000" name="amount" class="form-control form-control-lg fw-bold" placeholder="0" required autofocus>
+                            <input type="number" step="1" min="1" name="amount" class="form-control form-control-lg fw-bold" placeholder="0" required autofocus>
                         </div>
                     </div>
 

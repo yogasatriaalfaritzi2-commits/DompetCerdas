@@ -44,7 +44,6 @@ class DemoSeeder
                 $db->exec("DELETE FROM savings_goals WHERE user_id = {$userId}");
                 $db->exec("DELETE FROM recurring_transactions WHERE user_id = {$userId}");
                 $db->exec("DELETE FROM notifications WHERE user_id = {$userId}");
-                $db->exec("DELETE FROM ai_insights WHERE user_id = {$userId}");
             } else {
                 $stmtIns = $db->prepare("
                     INSERT INTO users (name, email, password, phone, created_at)

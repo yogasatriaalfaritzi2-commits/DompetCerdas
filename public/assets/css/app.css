@@ -125,6 +125,39 @@ main {
     }
 }
 
+/* Desktop menengah (1200–1399px): navbar expanded muat penuh tanpa scroll
+   horizontal. Rapatkan jarak & ukuran teks agar menu + aksi tidak meluber. */
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+    #navbarMain .navbar-nav .nav-link {
+        padding-left: 0.35rem;
+        padding-right: 0.35rem;
+        font-size: 0.85rem;
+    }
+    #navbarMain .navbar-nav {
+        margin-left: 0.25rem !important;
+    }
+    #navbarMain .navbar-actions {
+        gap: 0.2rem !important;
+    }
+    #navbarMain .navbar-actions .btn {
+        padding-left: 0.45rem;
+        padding-right: 0.45rem;
+    }
+    .navbar-username {
+        max-width: 3.75rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    /* Tombol install jadi ikon-saja agar tidak memakan lebar / membungkus teks. */
+    #dcInstallBtn .dc-install-label {
+        display: none;
+    }
+    #dcInstallBtn .bi {
+        margin-right: 0 !important;
+    }
+}
+
 /* Hero Section */
 .hero-gradient {
     background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);

@@ -6,6 +6,8 @@ namespace App\Middleware;
 
 use App\Config\App;
 use App\Helpers\Session;
+use App\Services\AuthService;
+use App\Services\SessionService;
 
 class AuthMiddleware implements MiddlewareInterface
 {
@@ -16,6 +18,15 @@ class AuthMiddleware implements MiddlewareInterface
             header('Location: ' . App::url('login'));
             exit;
         }
+
+        // Validasi sesi perangkat: dicabut dari perangkat lain atau idle melewati batas.
+        if (!(new SessionService())->validate()) {
+            (new AuthService())->logout();
+            Session::setFlash('warning', 'Sesi Anda telah berakhir atau dicabut dari perangkat lain. Silakan masuk kembali.');
+            header('Location: ' . App::url('login'));
+            exit;
+        }
+
         return true;
     }
 }

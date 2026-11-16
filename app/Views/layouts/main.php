@@ -99,14 +99,14 @@
 
                 <div class="navbar-actions d-flex align-items-center gap-2">
                     <button type="button" id="dcInstallBtn" class="btn btn-outline-light btn-sm px-3 rounded-pill" hidden title="Pasang DompetCerdas sebagai aplikasi di perangkat ini">
-                        <i class="bi bi-download me-1"></i> Install aplikasi
+                        <i class="bi bi-download me-1"></i> <span class="dc-install-label">Install aplikasi</span>
                     </button>
                     <span id="dcInstallHint" class="text-light small" hidden>
                         <i class="bi bi-box-arrow-up me-1"></i> Ketuk Bagikan, lalu "Tambahkan ke Layar Utama"
                     </span>
                     <?php if (\App\Helpers\Session::has('user_id')): ?>
-                        <a href="<?= \App\Config\App::url('ai') ?>" class="btn btn-warning btn-sm px-3 rounded-pill fw-semibold text-dark shadow-sm" title="Konsultasi AI Keuangan">
-                            <i class="bi bi-robot me-1"></i> AI
+                        <a href="<?= \App\Config\App::url('security') ?>" class="btn btn-outline-light btn-sm rounded-circle p-2" title="Pusat Keamanan">
+                            <i class="bi bi-shield-check"></i>
                         </a>
                         <a href="<?= \App\Config\App::url('privacy') ?>" class="btn btn-outline-light btn-sm rounded-circle p-2" title="Pusat Privasi & Personalisasi">
                             <i class="bi bi-shield-lock"></i>

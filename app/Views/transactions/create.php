@@ -8,7 +8,7 @@
                 </a>
             </div>
 
-            <form action="<?= \App\Config\App::url('transactions/store') ?>" method="POST">
+            <form action="<?= \App\Config\App::url('transactions/store') ?>" method="POST" id="transactionForm">
                 <input type="hidden" name="_csrf_token" value="<?= \App\Helpers\Session::csrfToken() ?>">
 
                 <!-- Pilihan Tipe Transaksi -->
@@ -32,7 +32,7 @@
                     <label for="amount" class="form-label small fw-semibold">Nominal (Rupiah)</label>
                     <div class="input-group">
                         <span class="input-group-text bg-light fw-bold text-muted">Rp</span>
-                        <input type="number" step="100" min="100" class="form-control form-control-lg fw-bold text-dark" id="amount" name="amount" placeholder="0" required autofocus>
+                        <input type="number" step="1" min="1" class="form-control form-control-lg fw-bold text-dark" id="amount" name="amount" placeholder="0" required autofocus>
                     </div>
                     <div class="form-text small text-muted">Masukkan nominal positif tanpa titik/koma.</div>
                 </div>
@@ -97,6 +97,38 @@
     </div>
 </div>
 
+<!-- Modal konfirmasi sebelum menyimpan transaksi -->
+<div class="modal fade" id="transactionConfirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold">Konfirmasi Transaksi</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p class="small text-muted mb-3">Periksa kembali detail transaksi sebelum disimpan.</p>
+                <table class="table table-sm mb-0">
+                    <tbody>
+                        <tr><td class="small text-muted">Tipe</td><td class="small fw-semibold" id="cfmType">-</td></tr>
+                        <tr><td class="small text-muted">Nominal</td><td class="small fw-bold text-dark" id="cfmAmount">-</td></tr>
+                        <tr><td class="small text-muted">Tanggal</td><td class="small" id="cfmDate">-</td></tr>
+                        <tr><td class="small text-muted">Akun</td><td class="small" id="cfmAccount">-</td></tr>
+                        <tr><td class="small text-muted">Kategori</td><td class="small" id="cfmCategory">-</td></tr>
+                        <tr><td class="small text-muted">Metode</td><td class="small" id="cfmMethod">-</td></tr>
+                        <tr><td class="small text-muted">Catatan</td><td class="small" id="cfmNote">-</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-primary rounded-pill px-4" id="confirmSaveBtn">
+                    <i class="bi bi-check-circle me-1"></i> Simpan Transaksi
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script>
 function filterCategoryByType(selectedType) {
     const select = document.getElementById('category_id');
@@ -114,5 +146,31 @@ function filterCategoryByType(selectedType) {
 }
 document.addEventListener('DOMContentLoaded', () => {
     filterCategoryByType('expense');
+
+    const form = document.getElementById('transactionForm');
+    const modalEl = document.getElementById('transactionConfirmModal');
+    const modal = new bootstrap.Modal(modalEl);
+    const rupiah = n => 'Rp ' + Number(n).toLocaleString('id-ID');
+    const selectedText = sel => sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text.trim() : '-';
+
+    // Validasi native (required/min/step) berjalan lebih dulu; event submit hanya
+    // terpanggil bila form sudah valid. Cegah submit langsung, tampilkan konfirmasi.
+    form.addEventListener('submit', e => {
+        e.preventDefault();
+        const type = form.querySelector('input[name="type"]:checked');
+        document.getElementById('cfmType').textContent = type ? (type.value === 'income' ? 'Pemasukan' : 'Pengeluaran') : '-';
+        document.getElementById('cfmAmount').textContent = rupiah(form.amount.value || 0);
+        document.getElementById('cfmDate').textContent = form.transaction_date.value || '-';
+        document.getElementById('cfmAccount').textContent = selectedText(form.account_id);
+        document.getElementById('cfmCategory').textContent = selectedText(form.category_id);
+        document.getElementById('cfmMethod').textContent = selectedText(form.payment_method);
+        document.getElementById('cfmNote').textContent = form.description.value.trim() || '-';
+        modal.show();
+    });
+
+    document.getElementById('confirmSaveBtn').addEventListener('click', () => {
+        modal.hide();
+        form.submit();
+    });
 });
 </script>

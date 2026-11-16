@@ -41,4 +41,13 @@ abstract class BaseModel
         $stmt = $this->db->query("SELECT * FROM {$this->table}");
         return $stmt->fetchAll();
     }
+
+    public function delete(int|string $id): bool
+    {
+        if (!$this->db) {
+            return false;
+        }
+        $stmt = $this->db->prepare("DELETE FROM {$this->table} WHERE {$this->primaryKey} = :id");
+        return $stmt->execute(['id' => $id]);
+    }
 }

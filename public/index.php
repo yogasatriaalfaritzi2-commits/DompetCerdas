@@ -147,5 +147,11 @@ if ($url !== '/api/health' && !\App\Config\Database::isReady()) {
     exit;
 }
 
-// 9. Eksekusi Router Dispatcher
+// 9. Siapkan skema otomatis bila database baru terpasang (mis. MySQL terkelola Wasmer).
+// No-op bila tabel sudah ada, sehingga instalasi lokal yang berjalan tidak tersentuh.
+if (\App\Config\Database::isReady()) {
+    \App\Config\Database::ensureSchema();
+}
+
+// 10. Eksekusi Router Dispatcher
 $router->dispatch($url, $requestMethod);

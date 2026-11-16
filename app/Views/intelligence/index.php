@@ -16,9 +16,6 @@
                             <a href="<?= \App\Config\App::url('intelligence/simulation') ?>" class="btn btn-primary px-4 py-2 rounded-pill fw-medium shadow-sm">
                                 <i class="bi bi-calculator me-1"></i> Buka Simulasi Keuangan
                             </a>
-                            <a href="<?= \App\Config\App::url('ai') ?>" class="btn btn-warning px-3 py-2 rounded-pill fw-semibold text-dark shadow-sm">
-                                <i class="bi bi-robot me-1"></i> Konsultasi AI
-                            </a>
                         </div>
                     </div>
                     <div class="col-lg-4 text-center">

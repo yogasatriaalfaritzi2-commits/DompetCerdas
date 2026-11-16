@@ -116,4 +116,15 @@ class User extends BaseModel
 
         $stmt->execute(['id' => $id]);
     }
+
+    public function updateLastLogin(int $id): void
+    {
+        if (!$this->db) {
+            return;
+        }
+        // Jam PHP (zona waktu aplikasi), bukan NOW() database, agar tampilan
+        // "login terakhir" konsisten dengan perhitungan sesi/idle.
+        $stmt = $this->db->prepare("UPDATE {$this->table} SET last_login_at = :now WHERE id = :id");
+        $stmt->execute(['now' => date('Y-m-d H:i:s'), 'id' => $id]);
+    }
 }
