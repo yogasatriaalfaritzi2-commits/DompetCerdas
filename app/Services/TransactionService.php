@@ -103,7 +103,8 @@ class TransactionService
             if ($this->db->inTransaction()) {
                 $this->db->rollBack();
             }
-            return ['success' => false, 'message' => 'Gagal mencatat transaksi: ' . $e->getMessage()];
+            @error_log('[TransactionService::createTransaction] ' . $e->getMessage());
+            return ['success' => false, 'message' => 'Gagal mencatat transaksi. Silakan coba lagi.'];
         }
     }
 
@@ -130,12 +131,23 @@ class TransactionService
         $paymentMethod = !empty($data['payment_method']) ? trim($data['payment_method']) : $existing['payment_method'];
         $description = trim($data['description'] ?? '');
 
+        if (!in_array($type, ['income', 'expense'], true)) {
+            return ['success' => false, 'message' => 'Tipe transaksi harus berupa pemasukan atau pengeluaran.'];
+        }
+
         if ($amount <= 0) {
             return ['success' => false, 'message' => 'Nominal transaksi harus lebih besar dari Rp 0.'];
         }
 
         if (!$this->accountModel->isOwnedByUser($accountId, $userId)) {
             return ['success' => false, 'message' => 'Akun keuangan tidak valid.'];
+        }
+
+        if ($categoryId) {
+            $cat = $this->categoryModel->find($categoryId);
+            if (!$cat || ($cat['user_id'] !== null && (int)$cat['user_id'] !== $userId)) {
+                return ['success' => false, 'message' => 'Kategori yang dipilih tidak valid.'];
+            }
         }
 
         try {
@@ -187,7 +199,8 @@ class TransactionService
             if ($this->db->inTransaction()) {
                 $this->db->rollBack();
             }
-            return ['success' => false, 'message' => 'Gagal mengubah transaksi: ' . $e->getMessage()];
+            @error_log('[TransactionService::updateTransaction] ' . $e->getMessage());
+            return ['success' => false, 'message' => 'Gagal mengubah transaksi. Silakan coba lagi.'];
         }
     }
 
@@ -239,7 +252,8 @@ class TransactionService
             if ($this->db->inTransaction()) {
                 $this->db->rollBack();
             }
-            return ['success' => false, 'message' => 'Gagal menghapus transaksi: ' . $e->getMessage()];
+            @error_log('[TransactionService::deleteTransaction] ' . $e->getMessage());
+            return ['success' => false, 'message' => 'Gagal menghapus transaksi. Silakan coba lagi.'];
         }
     }
 }

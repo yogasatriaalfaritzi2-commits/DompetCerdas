@@ -3,6 +3,7 @@
 /storage/cron.lock
 /public/assets/uploads/avatars/
 .env
+.env.example
 .env.local
 *.log
 .DS_Store

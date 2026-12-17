@@ -35,9 +35,8 @@ spl_autoload_register(function (string $class) {
 // 3. Muat Environment Variables (.env)
 \App\Config\Env::load(BASE_PATH . '/.env');
 
-// 4. Set Timezone & Session
+// 4. Set Timezone
 date_default_timezone_set(\App\Config\App::timezone());
-\App\Helpers\Session::start();
 
 // 5. Global Error Handling & Secure Logging
 $isDebug = \App\Config\App::isDebug();
@@ -153,5 +152,6 @@ if (\App\Config\Database::isReady()) {
     \App\Config\Database::ensureSchema();
 }
 
-// 10. Eksekusi Router Dispatcher
+// 10. Mulai sesi setelah skema siap (tabel php_sessions tersedia), lalu jalankan router.
+\App\Helpers\Session::start();
 $router->dispatch($url, $requestMethod);

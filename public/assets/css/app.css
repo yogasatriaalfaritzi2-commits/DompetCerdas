@@ -69,6 +69,17 @@ main {
     display: block;
 }
 
+.dc-avatar--clickable {
+    cursor: zoom-in;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.dc-avatar--clickable:hover,
+.dc-avatar--clickable:focus-visible {
+    transform: scale(1.06);
+    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.25);
+}
+
 .navbar-username {
     display: inline-block;
     vertical-align: middle;

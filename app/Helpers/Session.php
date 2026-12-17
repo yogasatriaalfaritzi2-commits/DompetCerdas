@@ -11,14 +11,21 @@ class Session
     public static function start(): void
     {
         if (session_status() === PHP_SESSION_NONE) {
-            $storageSessions = dirname(__DIR__, 2) . '/storage/sessions';
-            if (!headers_sent() && is_dir($storageSessions) && is_writable($storageSessions)) {
-                @session_save_path($storageSessions);
-            }
-
             // Keamanan Session Cookie
             $lifetime = (int)\App\Config\Env::get('SESSION_LIFETIME', 7200);
             $secure = filter_var(\App\Config\Env::get('SESSION_SECURE', false), FILTER_VALIDATE_BOOLEAN);
+
+            // Sesi disimpan di database agar tidak hilang saat instance hosting
+            // berganti atau restart. Berkas sesi hanya dipakai bila DB belum siap.
+            if (\App\Config\Database::isReady()) {
+                @ini_set('session.gc_maxlifetime', (string)$lifetime);
+                @session_set_save_handler(new DatabaseSessionHandler($lifetime), true);
+            } else {
+                $storageSessions = dirname(__DIR__, 2) . '/storage/sessions';
+                if (!headers_sent() && is_dir($storageSessions) && is_writable($storageSessions)) {
+                    @session_save_path($storageSessions);
+                }
+            }
 
             if (!headers_sent()) {
                 session_set_cookie_params([

@@ -94,13 +94,6 @@
                     <p class="text-muted small mb-0">Lihat rangkuman keuangan dan unduh laporan dalam format CSV atau PDF.</p>
                 </div>
             </div>
-
-            <div class="d-flex align-items-start gap-2 border-top mt-4 pt-3">
-                <i class="bi bi-shield-lock text-muted"></i>
-                <p class="text-muted small mb-0">
-                    Kata sandi disimpan dalam bentuk hash, formulir dilindungi CSRF, dan data setiap akun dipisahkan di sisi server.
-                </p>
-            </div>
         </div>
     </div>
 </div>

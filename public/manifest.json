@@ -1,7 +1,7 @@
 {
-  "name": "DompetCerdas - Asisten & Kelola Keuangan Pintar",
+  "name": "DompetCerdas - Kelola Keuangan Pintar",
   "short_name": "DompetCerdas",
-  "description": "Aplikasi pengelolaan keuangan pribadi cerdas, analitik, dan asisten AI",
+  "description": "Aplikasi pengelolaan keuangan pribadi: catat transaksi, kelola akun kas, tagihan, tabungan, dan utang dalam satu aplikasi.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

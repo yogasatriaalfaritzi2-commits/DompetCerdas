@@ -291,6 +291,16 @@ CREATE TABLE IF NOT EXISTS `financial_simulations` (
     CONSTRAINT `fk_simulations_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- 16. SESI PHP DI DATABASE (php_sessions)
+-- Menyimpan data sesi PHP agar tetap hidup saat instance hosting berganti/restart.
+-- Tanpa ini, berkas sesi yang hilang membuat pengguna tiba-tiba diminta login lagi.
+CREATE TABLE IF NOT EXISTS `php_sessions` (
+    `id` VARCHAR(128) NOT NULL PRIMARY KEY,
+    `data` MEDIUMBLOB NOT NULL,
+    `last_activity` DATETIME NOT NULL,
+    INDEX `idx_php_sessions_activity` (`last_activity`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- 15. INDEX OPTIMASI
 -- Dibuat hanya bila belum ada, sehingga seluruh berkas ini aman dijalankan ulang.
 SET @dc_sql := IF((SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'transactions' AND index_name = 'idx_tx_user_type_date') = 0,

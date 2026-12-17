@@ -62,7 +62,7 @@ Sesuaikan kredensial basis data pada berkas `.env`.
 
 ### 3. Migrasi Database Awal
 
-**Instalasi baru cukup satu berkas.** `database/migrations/schema_full.sql` sudah berisi skema produksi lengkap (16 tabel, seluruh kolom termasuk `users.avatar` dan `users.last_login_at`, tabel sesi perangkat `user_sessions`, seluruh index optimasi, dan seluruh foreign key):
+**Instalasi baru cukup satu berkas.** `database/migrations/schema_full.sql` sudah berisi skema produksi lengkap (17 tabel, seluruh kolom termasuk `users.avatar` dan `users.last_login_at`, tabel sesi perangkat `user_sessions`, tabel sesi PHP `php_sessions`, seluruh index optimasi, dan seluruh foreign key):
 ```bash
 mysql -u root -p dompet_cerdas < database/migrations/schema_full.sql
 ```
@@ -265,7 +265,7 @@ http://localhost:8000
 | `GET` | `/profile` | `AuthMiddleware` | `ProfileController@index` | Tampilan profil, kelola kategori keuangan pribadi, dan akun kas |
 | `POST` | `/profile/update` | `AuthMiddleware` | `ProfileController@update` | Simpan nama dan telepon |
 | `POST` | `/profile/password` | `AuthMiddleware` | `ProfileController@changePassword` | Ganti password terverifikasi |
-| `POST` | `/profile/avatar` | `AuthMiddleware` | `ProfileController@updateAvatar` | Unggah atau hapus foto profil (JPG/PNG maks 2 MB) |
+| `POST` | `/profile/avatar` | `AuthMiddleware` | `ProfileController@updateAvatar` | Unggah atau hapus foto profil (JPG/PNG, ukuran bebas — foto besar diperkecil otomatis di browser) |
 | `GET` | `/api/categories/{id}` | `AuthMiddleware` | `ProfileController@viewCategory` | Demonstrasi otorisasi kepemilikan data pengguna |
 | `POST` | `/categories/store` | `AuthMiddleware` | `CategoryController@store` | Tambah kategori pemasukan/pengeluaran milik pengguna |
 | `POST` | `/categories/update/{id}` | `AuthMiddleware` | `CategoryController@update` | Ubah nama, tipe, ikon, dan warna kategori milik pengguna |
@@ -293,6 +293,7 @@ Bagian ini menjelaskan lapisan pengamanan yang ditambahkan **di atas** arsitektu
 - **Proteksi CSRF**: setiap form POST memakai token `random_bytes(32)` yang dibandingkan dengan `hash_equals()` (timing-safe). Request tanpa token valid ditolak di sisi server.
 - **Session fixation**: session ID diregenerasi (`session_regenerate_id(true)`) setiap kali login/registrasi berhasil.
 - **Cookie sesi**: `HttpOnly`, `SameSite=Lax`, dan `Secure` (otomatis aktif di HTTPS atau bila `SESSION_SECURE=true`). Masa aktif cookie diatur `SESSION_LIFETIME` (default 7200 detik = 2 jam).
+- **Sesi PHP disimpan di database (`php_sessions`)**: data sesi tidak lagi bergantung pada berkas lokal yang bisa hilang saat instance hosting berganti/restart. Akibatnya pengguna tidak tiba-tiba kembali ke halaman login setelah aplikasi didiamkan beberapa menit. Bila database belum siap, aplikasi otomatis kembali memakai berkas sesi di `storage/sessions`.
 - **Auto-logout idle pasif**: sesi perangkat yang tidak aktif melewati `SESSION_IDLE_TIMEOUT` (default 7200 detik = 2 jam) dicabut otomatis. Seluruh stempel waktu sesi ditulis dan dibaca memakai **jam PHP (zona waktu aplikasi)**, bukan `NOW()` database, sehingga perhitungan idle tetap benar walaupun MySQL hosting berjalan di zona waktu berbeda (mis. UTC). Ini mencegah logout paksa palsu akibat selisih zona waktu.
 - **Validasi server-side**: seluruh input divalidasi di server (nominal > 0, tanggal valid, kepemilikan data), bukan hanya di browser.
 - **XSS & SQL Injection**: output di-escape saat dirender ke HTML; seluruh query memakai **PDO prepared statements**. Ekspor CSV sudah memitigasi *formula injection*.
@@ -370,7 +371,7 @@ Lapisan ini menjadikan DompetCerdas **production-ready untuk level prototipe/pro
 - **Ikon PWA**: Tersedia file ikon resolusi tinggi `icon-192x192.png` dan `icon-512x512.png` di `public/assets/icons/`.
 - **Service Worker Aman (`sw.js`)**:
   - Aset statis (CSS, JS, Fonts, Icons) di-cache untuk performa kilat.
-  - **Pemberitahuan Keamanan Offline**: Seluruh endpoint dinamis, halaman transaksi, laporan, dan akun kas sengaja **dikecualikan dari cache lokal** browser untuk mencegah kebocoran data sensitif saat perangkat digunakan bersama.
+  - **Pemberitahuan Keamanan Offline**: Seluruh endpoint dinamis, halaman transaksi, laporan, akun kas, pusat keamanan, dan pusat privasi sengaja **dikecualikan dari cache lokal** browser untuk mencegah kebocoran data sensitif saat perangkat digunakan bersama.
 
 #### Cara Memasang Aplikasi di HP (Install seperti Aplikasi Native)
 Aplikasi ini memenuhi kriteria install PWA (manifest valid, ikon 192 & 512, service worker aktif dengan fetch handler). Status ini diperiksa lewat Chrome DevTools Protocol dan menghasilkan `installabilityErrors: []`.
@@ -382,7 +383,7 @@ Aplikasi ini memenuhi kriteria install PWA (manifest valid, ikon 192 & 512, serv
 
 **Syarat pemasangan**: service worker hanya boleh terdaftar pada *secure context*. Artinya pemasangan berfungsi di **HTTPS** (hosting) dan di `http://localhost` untuk pengembangan. Membuka aplikasi lewat **IP LAN dengan HTTP biasa** (mis. `http://192.168.1.10/DompetCerdas`) tetap bisa dipakai di browser, tetapi tombol install tidak akan muncul karena browser menolak mendaftarkan service worker di sana — ini batasan browser, bukan kerusakan aplikasi. Untuk memasang di HP lewat jaringan lokal, sajikan lewat HTTPS.
 
-**Catatan teknis**: URL service worker dihitung dari `href` manifest (`new URL('sw.js', manifestLink.href)`), bukan dari path halaman. Karena itu pendaftarannya tetap benar di halaman bersarang seperti `/transactions/create` maupun saat aplikasi dipasang di subfolder `/DompetCerdas/`. Versi cache dinaikkan ke `dompetcerdas-v4` dan tag `<script>` memakai `filemtime` `app.js` sendiri, supaya perubahan skrip benar-benar sampai ke perangkat yang sudah memasang versi lama.
+**Catatan teknis**: URL service worker dihitung dari `href` manifest (`new URL('sw.js', manifestLink.href)`), bukan dari path halaman. Karena itu pendaftarannya tetap benar di halaman bersarang seperti `/transactions/create` maupun saat aplikasi dipasang di subfolder `/DompetCerdas/`. Versi cache dinaikkan ke `dompetcerdas-v8` dan tag `<script>` memakai `filemtime` `app.js` sendiri, supaya perubahan skrip benar-benar sampai ke perangkat yang sudah memasang versi lama.
 
 ---
 

@@ -7,13 +7,17 @@ $avatarSrc = \App\Services\AvatarService::src((int)($user['id'] ?? 0));
         <div class="dc-card p-4">
             <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
                 <div class="d-flex align-items-center gap-3">
-                    <div class="dc-avatar">
-                        <?php if ($avatarSrc !== null): ?>
+                    <?php if ($avatarSrc !== null): ?>
+                        <button type="button" class="dc-avatar dc-avatar--clickable border-0 p-0 bg-transparent"
+                                data-bs-toggle="modal" data-bs-target="#avatarViewModal"
+                                title="Klik untuk melihat foto lebih besar">
                             <img src="<?= $avatarSrc ?>" alt="Foto profil <?= \App\Helpers\Format::sanitize($user['name']) ?>">
-                        <?php else: ?>
+                        </button>
+                    <?php else: ?>
+                        <div class="dc-avatar">
                             <i class="bi bi-person"></i>
-                        <?php endif; ?>
-                    </div>
+                        </div>
+                    <?php endif; ?>
                     <div>
                         <h4 class="fw-bold mb-1"><?= \App\Helpers\Format::sanitize($user['name']) ?></h4>
                         <p class="text-muted small mb-0">
@@ -30,25 +34,25 @@ $avatarSrc = \App\Services\AvatarService::src((int)($user['id'] ?? 0));
                 </div>
             </div>
 
-            <form action="<?= \App\Config\App::url('profile/avatar') ?>" method="POST" enctype="multipart/form-data"
+            <form id="avatarForm" action="<?= \App\Config\App::url('profile/avatar') ?>" method="POST" enctype="multipart/form-data"
                   class="mt-3 pt-3 border-top d-flex flex-wrap align-items-end gap-2">
                 <input type="hidden" name="_csrf_token" value="<?= \App\Helpers\Session::csrfToken() ?>">
                 <div class="flex-grow-1" style="min-width: 240px;">
                     <label class="form-label small fw-semibold mb-1" for="avatar_file">Foto Profil</label>
                     <input type="file" class="form-control form-control-sm" id="avatar_file" name="avatar"
-                           accept="image/jpeg,image/png" <?= $avatarSrc === null ? 'required' : '' ?>>
-                    <div class="form-text small">
-                        JPG atau PNG, maksimal 2 MB, minimal 40 x 40 piksel. Foto otomatis dipotong kotak dan diperkecil.
-                        <?= $avatarSrc === null ? 'Belum ada foto yang dipasang.' : '' ?>
+                           accept="image/*" <?= $avatarSrc === null ? 'required' : '' ?>>
+                    <div class="form-text small" id="avatar_help">
+                        Pilih foto dari galeri, kamera, atau berkas perangkat Anda (JPG atau PNG, ukuran bebas).
+                        Minimal 40 x 40 piksel.
+                        <?= $avatarSrc === null ? 'Belum ada foto yang dipasang.' : 'Klik foto profil untuk melihat ukuran besar.' ?>
                     </div>
                 </div>
                 <button type="submit" class="btn btn-primary btn-sm px-3 rounded-pill">
                     <i class="bi bi-upload me-1"></i> Unggah Foto
                 </button>
                 <?php if ($avatarSrc !== null): ?>
-                    <button type="submit" class="btn btn-outline-secondary btn-sm px-3 rounded-pill"
-                            name="remove" value="1" formnovalidate
-                            onclick="return confirm('Hapus foto profil Anda?');">
+                    <button type="button" class="btn btn-outline-secondary btn-sm px-3 rounded-pill"
+                            data-bs-toggle="modal" data-bs-target="#avatarDeleteModal">
                         <i class="bi bi-trash me-1"></i> Hapus Foto
                     </button>
                 <?php endif; ?>
@@ -313,7 +317,58 @@ $categoryIcons = [
     </div>
 </div>
 
+<?php if ($avatarSrc !== null): ?>
+<!-- Lihat foto profil ukuran besar -->
+<div class="modal fade" id="avatarViewModal" tabindex="-1" aria-labelledby="avatarViewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="avatarViewModalLabel">
+                    <i class="bi bi-person-bounding-box me-1"></i> Foto Profil
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body text-center bg-light">
+                <img src="<?= $avatarSrc ?>" alt="Foto profil <?= \App\Helpers\Format::sanitize($user['name']) ?> ukuran besar"
+                     class="img-fluid rounded shadow-sm" style="max-height: 70vh;">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Tutup</button>
+                <button type="button" id="avatarChangeBtn" class="btn btn-primary rounded-pill px-4">
+                    <i class="bi bi-pencil-square me-1"></i> Ganti Foto
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Konfirmasi hapus foto profil -->
+<div class="modal fade" id="avatarDeleteModal" tabindex="-1" aria-labelledby="avatarDeleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="avatarDeleteModalLabel">Hapus Foto Profil</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body">
+                Foto profil Anda akan dihapus dan diganti ikon default. Tindakan ini tidak menghapus akun.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" form="avatarForm" name="remove" value="1" formnovalidate
+                        class="btn btn-danger rounded-pill px-4">Ya, Hapus Foto</button>
+            </div>
+        </div>
+    </div>
+</div>
+<?php endif; ?>
+
 <script>
+document.getElementById('avatarChangeBtn')?.addEventListener('click', function () {
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('avatarViewModal')).hide();
+    document.getElementById('avatar_file')?.click();
+});
+
 function openCategoryEdit(category) {
     document.getElementById('editCategoryForm').action = '<?= \App\Config\App::url('categories/update/') ?>' + category.id;
     document.getElementById('edit_category_name').value = category.name || '';

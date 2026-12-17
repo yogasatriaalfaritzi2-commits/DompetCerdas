@@ -53,6 +53,11 @@
                     </div>
                     <h3 class="fw-bold mb-1 text-success"><?= $monthly_income ?></h3>
                     <span class="text-muted small">Total: <?= $total_income ?></span>
+                    <div class="mt-3">
+                        <a href="<?= \App\Config\App::url('transactions?type=income') ?>" class="btn btn-outline-success btn-sm">
+                            <i class="bi bi-pencil me-1" aria-hidden="true"></i> Edit pemasukan
+                        </a>
+                    </div>
                 </div>
             </div>
 
@@ -66,6 +71,11 @@
                     </div>
                     <h3 class="fw-bold mb-1 text-danger"><?= $monthly_expense ?></h3>
                     <span class="text-muted small">Total: <?= $total_expense ?></span>
+                    <div class="mt-3">
+                        <a href="<?= \App\Config\App::url('transactions?type=expense') ?>" class="btn btn-outline-danger btn-sm">
+                            <i class="bi bi-pencil me-1" aria-hidden="true"></i> Edit pengeluaran
+                        </a>
+                    </div>
                 </div>
             </div>
 

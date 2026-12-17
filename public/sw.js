@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dompetcerdas-v6';
+const CACHE_NAME = 'dompetcerdas-v9';
 const STATIC_ASSETS = [
   './manifest.json',
   './assets/css/app.css',
@@ -55,7 +55,9 @@ self.addEventListener('fetch', (event) => {
     url.pathname.includes('/recurring') ||
     url.pathname.includes('/accounts') ||
     url.pathname.includes('/notifications') ||
-    url.pathname.includes('/profile');
+    url.pathname.includes('/profile') ||
+    url.pathname.includes('/security') ||
+    url.pathname.includes('/privacy');
 
   if (isPrivateOrDynamic) {
     // Network only untuk seluruh data transaksi dan akun privat

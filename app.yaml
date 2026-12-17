@@ -1,5 +1,5 @@
 kind: wasmer.io/App.v0
-name: dompetcerdas
+name: DompetCerdas
 owner: yogasatriaalfaritzi2
 package: .
 capabilities:
@@ -7,13 +7,14 @@ capabilities:
     engine: mysql
 runtime: phpix
 docroot: public
-app_id: da_2J7IAtxUdZ7m
+app_id: da_nkPI5tJUqVL4
 annotations:
   anybuild.run/config:
     composer_enable: true
     name: out
     php_public_dir: public
     phpix: true
+    php_version: '8.3'
   anybuild.run/provider: php
   anybuild.run/version: 0.33.3
   wasmer.io/version: 7.5.0

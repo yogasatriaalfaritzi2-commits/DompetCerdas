@@ -12,10 +12,21 @@ use App\Config\App;
  */
 class AvatarService
 {
-    private const MAX_BYTES = 2 * 1024 * 1024;
-    private const SIDE = 256;
+    private const SIDE = 512;
     private const MIN_DIMENSION = 40;
-    private const SUPPORTED_MIME = ['image/jpeg' => 'JPG', 'image/png' => 'PNG'];
+
+    /**
+     * Format yang diterima server. WebP ditambahkan hanya bila GD server mendukungnya,
+     * sehingga foto hasil unduhan dari HP tetap bisa dipakai.
+     */
+    private static function supportedMimes(): array
+    {
+        $mimes = ['image/jpeg' => 'JPG', 'image/png' => 'PNG'];
+        if (function_exists('imagetypes') && defined('IMG_WEBP') && (imagetypes() & IMG_WEBP)) {
+            $mimes['image/webp'] = 'WEBP';
+        }
+        return $mimes;
+    }
 
     /**
      * Lokasi relatif terhadap folder public/assets, disimpan di kolom users.avatar.
@@ -57,7 +68,7 @@ class AvatarService
         }
 
         if ($error === UPLOAD_ERR_INI_SIZE || $error === UPLOAD_ERR_FORM_SIZE) {
-            return self::fail('Gambar terlalu besar. Ukuran maksimal adalah 2 MB.');
+            return self::fail('Gambar melebihi batas unggah server. Silakan pilih foto lain.');
         }
 
         if ($error !== UPLOAD_ERR_OK) {
@@ -69,14 +80,11 @@ class AvatarService
             return self::fail('File gambar tidak valid.');
         }
 
-        if ((int)$file['size'] > self::MAX_BYTES) {
-            return self::fail('Gambar terlalu besar. Ukuran maksimal adalah 2 MB.');
-        }
-
         $finfo = new \finfo(FILEINFO_MIME_TYPE);
         $mime = (string)$finfo->file($tmpName);
-        if (!isset(self::SUPPORTED_MIME[$mime])) {
-            $supported = implode(' / ', self::SUPPORTED_MIME);
+        $supportedMimes = self::supportedMimes();
+        if (!isset($supportedMimes[$mime])) {
+            $supported = implode(' / ', $supportedMimes);
             return self::fail('Format gambar tidak didukung. Gunakan ' . $supported . '.');
         }
 
